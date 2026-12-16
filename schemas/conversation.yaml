@@ -237,6 +237,28 @@ components:
               url:
                 type: string
                 example: "https://spinkart.neetochat.com/rails/active_storage/blobs/redirect/.../invoice.pdf"
+        audio:
+          type: object
+          nullable: true
+          description: The voice recording on a voice message, or `null` when the message has none. A voice message usually has an empty `body`.
+          properties:
+            id:
+              type: string
+              format: uuid
+            filename:
+              type: string
+              example: "voice-message.mp3"
+            content_type:
+              type: string
+              example: "audio/mpeg"
+            byte_size:
+              type: integer
+              description: Size of the recording in bytes.
+              example: 48213
+            url:
+              type: string
+              example: "https://spinkart.neetochat.com/rails/active_storage/blobs/redirect/.../voice-message.mp3"
+          example: null
         message_gif:
           type: object
           nullable: true
