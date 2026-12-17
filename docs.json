@@ -67,7 +67,8 @@
             "pages": [
               "api-reference/messages/list",
               "api-reference/messages/add",
-              "api-reference/messages/get"
+              "api-reference/messages/get",
+              "api-reference/messages/delete"
             ]
           },
           {

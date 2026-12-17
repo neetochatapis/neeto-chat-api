@@ -186,6 +186,10 @@ components:
         status:
           type: string
           example: "read"
+        is_deleted:
+          type: boolean
+          description: Whether the message was deleted. A deleted message keeps its place in the conversation, but its `body` comes back empty and its attachments, voice recording and GIF are gone.
+          example: false
         external_id:
           type: string
           nullable: true

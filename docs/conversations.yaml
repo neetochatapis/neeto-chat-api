@@ -502,3 +502,75 @@ paths:
             application/json:
               schema:
                 $ref: "../schemas/common.yaml#/components/schemas/error"
+
+    delete:
+      summary: Delete message
+      tags:
+        - Messages
+      description: |
+        Delete a reply or an internal note sent by a team member, the same as **Delete** on the message in the NeetoChat inbox.
+
+        The message keeps its place in the conversation, but its text, attachments, voice recording and GIF are removed. The inbox shows "This message was deleted" and names the team member who deleted it, the contact's chat stops showing the message, and it is left out of the unread messages email. Listing or fetching the message still returns it, with an empty `body` and `is_deleted` set to `true`.
+
+        Pass `deleted_by_email` to name the team member who deleted the message. It is required when you authenticate with a workspace API key, because the request has no signed-in team member to record. On a request made by a signed-in team member, through the CLI or a personal API key, the signed-in team member is recorded and `deleted_by_email` is ignored.
+
+        A message can only be deleted while all of the following hold, matching when the inbox offers **Delete**:
+
+        - It was sent less than 10 minutes ago.
+        - The contact has not read it.
+        - It is a reply or an internal note sent by a team member. The contact's own messages, and messages NeetoChat created such as `system_message` and `activity_message`, can't be deleted.
+        - The conversation came from the chat widget. Messages in WhatsApp and Instagram conversations can't be deleted, because deleting here would not retract the copy the contact already has.
+        - It has not already been deleted.
+
+        When a request is refused, the error names which of these applied. Deleting is not reversible, and a message that can no longer be deleted can only be followed by another message saying what changed.
+      parameters:
+        - $ref: "../schemas/common.yaml#/api_key_header"
+        - $ref: "../schemas/common.yaml#/accept_header"
+        - $ref: "../schemas/conversation.yaml#/conversation_id_param"
+        - in: path
+          name: message_id
+          description: Id of the message. You can get `message_id` by listing the conversation's messages using our [List messages](/api-reference/messages/list) API.
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "1bf689fc-9f92-4e39-9f71-4a97078d2b8f"
+        - in: query
+          name: deleted_by_email
+          description: Email of the team member deleting the message, who the inbox names in its place. Required with a workspace API key, and ignored when a signed-in team member makes the request.
+          required: false
+          schema:
+            type: string
+            format: email
+            example: "oliver@example.com"
+      responses:
+        "200":
+          description: OK - Message deleted
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/conversation.yaml#/components/schemas/message_response"
+        "403":
+          description: Forbidden - The team member making the request can't manage messages, or can't see this conversation
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/common.yaml#/components/schemas/error"
+              example:
+                error: "Access denied. You are not authorized to perform this action."
+        "404":
+          description: Not Found - No message with this id exists in the conversation
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/common.yaml#/components/schemas/error"
+              example:
+                error: "Message not found."
+        "422":
+          description: Unprocessable Entity - The message can't be deleted, or `deleted_by_email` is missing or not an active team member
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/common.yaml#/components/schemas/error"
+              example:
+                error: "This message can't be deleted because the contact has already read it."
