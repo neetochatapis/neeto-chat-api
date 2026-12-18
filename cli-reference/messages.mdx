@@ -1,6 +1,6 @@
 ---
 title: "Messages"
-description: "List, inspect, and send messages and notes in a conversation."
+description: "List, inspect, send, and delete messages and notes in a conversation."
 ---
 
 import MessagesList from "/snippets/cli/conversations/messages/list.mdx";
@@ -176,3 +176,50 @@ creating a second one.
   With `--quiet` the command prints only the new record's identifier, which is
   convenient in a script.
 </Tip>
+
+## Delete a message
+
+Takes back a reply or an internal note, the same as **Delete** on the message
+in the NeetoChat inbox. The message keeps its place in the conversation, but
+its body, attachments, voice recording and GIF are removed. The contact's chat
+stops showing it, and it is left out of the unread messages email. `list` and
+`show` still return it, with an empty `body` and `is_deleted` set to `true`.
+
+```bash
+neetochat conversations messages delete \
+  de414e85-a1b5-4240-a465-7b32606980ce \
+  1bf689fc-9f92-4e39-9f71-4a97078d2b8f \
+  --json
+```
+
+**Required arguments:**
+
+| Argument | Description |
+| --- | --- |
+| `<conversation-id>` | The conversation's UUID, from `neetochat conversations list`. |
+| `<message-id>` | The message's UUID, from `neetochat conversations messages list`. |
+
+This command takes no flags of its own. The signed-in team member is recorded
+as the one who deleted the message.
+
+```json
+{
+  "message": "Message deleted."
+}
+```
+
+A message can only be deleted while all of these hold, matching when the inbox
+offers **Delete**, and the error names which one applied:
+
+- It was sent less than 10 minutes ago.
+- The contact has not read it.
+- It is a reply or an internal note sent by a team member. The contact's own
+  messages, and messages NeetoChat created such as `system_message` and
+  `activity_message`, can't be deleted.
+- The conversation came from the chat widget. Messages in WhatsApp and
+  Instagram conversations can't be deleted, because deleting here would not
+  retract the copy the contact already has.
+- It has not already been deleted.
+
+Deleting is not reversible. For the API equivalent, see
+[Delete message](/api-reference/messages/delete).
