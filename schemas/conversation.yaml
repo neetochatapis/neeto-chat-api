@@ -262,6 +262,37 @@ components:
             url:
               type: string
               example: "https://spinkart.neetochat.com/rails/active_storage/blobs/redirect/.../voice-message.mp3"
+            transcript:
+              type: object
+              description: What was said in the recording. A voice message is transcribed when it arrives, unless the workspace has turned off "Transcribe audio messages".
+              properties:
+                status:
+                  type: string
+                  enum: [completed, processing, failed, not_requested]
+                  description: "`completed` when `text` is ready, `processing` while the recording is being transcribed, `failed` when transcription did not succeed, and `not_requested` when the workspace has transcription turned off and no agent asked for one."
+                  example: "completed"
+                text:
+                  type: string
+                  nullable: true
+                  description: The full transcript, or `null` until it is ready.
+                  example: "Hi, my order hasn't arrived yet. Can you check the tracking number for me?"
+                segments:
+                  type: array
+                  description: The transcript split into timed parts. Empty until the transcript is ready.
+                  items:
+                    type: object
+                    properties:
+                      start:
+                        type: number
+                        description: Second of the recording this part starts at.
+                        example: 0.0
+                      end:
+                        type: number
+                        description: Second of the recording this part ends at.
+                        example: 2.4
+                      text:
+                        type: string
+                        example: "Hi, my order hasn't arrived yet."
           example: null
         message_gif:
           type: object
