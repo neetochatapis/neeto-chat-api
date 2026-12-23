@@ -170,10 +170,18 @@ neetochat conversations create \
 ```
 
 `--trait` and `--ticket-field` can be repeated for more than one, for example
-`--trait plan=Pro --trait country=US`. `--tag` can also be repeated, and tags
-that don't exist yet are created. `--external-id` makes the request safe to
-retry: a conversation with the same id already in the workspace is returned
-unchanged instead of creating a second one.
+`--trait plan=Pro --trait country=US`. For an existing contact, the supplied
+traits are merged into their current traits. If you omit `--trait`, the
+contact's traits stay unchanged.
+
+`--tag` can also be repeated, and tags that don't exist yet are created.
+`--external-id` makes the request safe to retry: a conversation with the
+same id already in the workspace is returned unchanged instead of creating
+a second one.
+
+Conversations started from the CLI skip the chatbot. **Conversation created**
+automation rules see the initial title, status, priority, tags, assignee,
+and ticket fields you pass.
 
 <Tip>
   With `--quiet` the command prints only the new record's identifier, which is
@@ -182,7 +190,7 @@ unchanged instead of creating a second one.
 
 ## Update a conversation
 
-Changes only the fields you pass. Everything else is left alone.
+Updates the fields you pass and runs the same side effects as an inbox update.
 
 ```bash
 neetochat conversations update de414e85-a1b5-4240-a465-7b32606980ce \
@@ -231,5 +239,14 @@ neetochat conversations update de414e85-a1b5-4240-a465-7b32606980ce \
 ```
 
 `--tag` replaces the conversation's current tags rather than adding to them.
-Pass `--read` or `--read=false` on its own, or along with other fields, to
-mark the conversation as read or leave it as it is.
+Pass `--read` to mark unread messages as read without closing the conversation.
+
+On close, the inbox updates live, the signed-in agent is recorded as the
+closer, and unread messages are marked as read even if you omit `--read` or
+pass `--read=false`. Closing also updates reporting and archives the linked
+Microsoft Teams channel, if there is one. Closing an already-closed
+conversation does not repeat these side effects.
+
+Assigning another agent emails them and can send a push notification if they
+have enabled it. This also applies when you set `--group-name` in the same
+command.

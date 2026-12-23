@@ -121,10 +121,12 @@ A message created by NeetoChat itself, such as a status change, has a
 
 ## Add a message to a conversation
 
-Sends a message or an internal note. The sender is resolved from
-`--sender-email`: an active team member's address sends a reply from that
-team member, and any other address sends it as a message from the contact,
-creating a new contact when none exists with that email.
+Sends a message or an internal note. For `--kind user_message`, the sender
+is resolved from `--sender-email`: an active team member's address sends a
+reply from that team member. Any other address sends a message from the
+contact, creating a contact if needed. For `--kind note`, the CLI still
+requires `--sender-email`, but NeetoChat ignores its value and uses the
+signed-in agent as the author.
 
 ```bash
 neetochat conversations messages create de414e85-a1b5-4240-a465-7b32606980ce \
@@ -176,6 +178,10 @@ creating a second one.
   With `--quiet` the command prints only the new record's identifier, which is
   convenient in a script.
 </Tip>
+
+New replies and notes can run **Conversation updated** automation rules, just
+as they do when sent from the inbox. A note with an eligible Weston command
+can also start a Weston investigation.
 
 ## Delete a message
 

@@ -335,7 +335,7 @@ paths:
                     Order number: '1042'
                 read:
                   type: boolean
-                  description: Pass `true` to mark the conversation as read, the same as a team member opening it in the inbox. It marks the contact's unread messages as read and updates the unread counts. `false` leaves the conversation as it is. It can be passed on its own or along with other fields.
+                  description: Pass `true` to mark the conversation as read, the same as a team member opening it in the inbox. It marks the contact's unread messages as read and updates the unread counts. Passing `false` skips this explicit mark-as-read action. A transition to `closed` still marks unread messages as read regardless of this flag.
                   example: true
       responses:
         '200':
