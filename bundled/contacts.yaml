@@ -179,7 +179,7 @@ components:
     api_key_header:
       in: header
       name: X-Api-Key
-      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      description: Use the X-Api-Key header to provide your API key. Refer to [Authentication](/getting-started/authentication) for more information.
       required: true
       schema:
         type: string

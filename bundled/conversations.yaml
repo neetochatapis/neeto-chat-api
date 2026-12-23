@@ -401,7 +401,9 @@ paths:
       description: |
         Add a message or an internal note to a conversation.
 
-        The sender is resolved from `sender_email`. If it belongs to an active team member, the message is sent as a reply from that team member. Otherwise it is sent as a message from the contact with that email, and a new contact is created when none exists.
+        New replies and internal notes are sent as you. For a reply, omit `sender_email` or pass a team member's email. To send a message as a contact instead, pass the contact's email; a new contact is created when none exists. Sending as a contact requires permission to manage messages. NeetoChat ignores `sender_email` on a new internal note.
+
+        When importing a message, omit `sender_email` to record yourself as the sender, or pass the original sender's email. An imported note must be attributed to a team member.
 
         Pass `created_at` to import a message from another tool. It keeps that date, is stored as already read, and sends no notification, runs no automation rule or webhook and records no reporting data. It also doesn't assign the conversation to the team member who sent it. See [Importing past conversations](/api-reference/conversations/add#importing-past-conversations).
 
@@ -424,7 +426,7 @@ paths:
                 sender_email:
                   type: string
                   format: email
-                  description: Email of the team member or contact sending the message. A note must be sent by an active team member.
+                  description: Email of the contact sending a message or of the original sender when importing. Omit it to send as yourself. Ignored for new internal notes.
                   example: oliver@example.com
                 kind:
                   type: string
@@ -454,7 +456,6 @@ paths:
                         example: jane@example.com
               required:
                 - body
-                - sender_email
       responses:
         '200':
           description: OK - A message with this `external_id` already exists, and it is returned unchanged
@@ -524,7 +525,7 @@ paths:
 
         The message keeps its place in the conversation, but its text, attachments, voice recording and GIF are removed. The inbox shows "This message was deleted" and names the team member who deleted it, the contact's chat stops showing the message, and it is left out of the unread messages email. Listing or fetching the message still returns it, with an empty `body` and `is_deleted` set to `true`.
 
-        Pass `deleted_by_email` to name the team member who deleted the message. It is required when you authenticate with a workspace API key, because the request has no signed-in team member to record. On a request made by a signed-in team member, through the CLI or a personal API key, the signed-in team member is recorded and `deleted_by_email` is ignored.
+        NeetoChat records you as the team member who deleted the message.
 
         A message can only be deleted while all of the following hold, matching when the inbox offers **Delete**:
 
@@ -547,14 +548,6 @@ paths:
             type: string
             format: uuid
             example: 1bf689fc-9f92-4e39-9f71-4a97078d2b8f
-        - in: query
-          name: deleted_by_email
-          description: Email of the team member deleting the message, who the inbox names in its place. Required with a workspace API key, and ignored when a signed-in team member makes the request.
-          required: false
-          schema:
-            type: string
-            format: email
-            example: oliver@example.com
       responses:
         '200':
           description: OK - Message deleted
@@ -579,7 +572,7 @@ paths:
               example:
                 error: Message not found.
         '422':
-          description: Unprocessable Entity - The message can't be deleted, or `deleted_by_email` is missing or not an active team member
+          description: Unprocessable Entity - The message can't be deleted
           content:
             application/json:
               schema:
@@ -591,7 +584,7 @@ components:
     api_key_header:
       in: header
       name: X-Api-Key
-      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      description: Use the X-Api-Key header to provide your API key. Refer to [Authentication](/getting-started/authentication) for more information.
       required: true
       schema:
         type: string

@@ -67,7 +67,7 @@ paths:
                 invited_by:
                   type: string
                   format: email
-                  description: Email of the admin sending the invitation. Defaults to the most recent workspace admin if not specified.
+                  description: Email of the admin sending the invitation. Defaults to you if not specified.
                   example: admin@example.com
                 send_invitation_email:
                   type: boolean

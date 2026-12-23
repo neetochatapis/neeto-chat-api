@@ -70,7 +70,7 @@ paths:
                 invited_by:
                   type: string
                   format: email
-                  description: Email of the admin sending the invitation. Defaults to the most recent workspace admin if not specified.
+                  description: Email of the admin sending the invitation. Defaults to you if not specified.
                   example: admin@example.com
                 send_invitation_email:
                   type: boolean
@@ -193,7 +193,7 @@ components:
     api_key_header:
       in: header
       name: X-Api-Key
-      description: Use the X-Api-Key header to provide your workspace API key. Refer to [Authentication](/getting-started/authentication) for more information.
+      description: Use the X-Api-Key header to provide your API key. Refer to [Authentication](/getting-started/authentication) for more information.
       required: true
       schema:
         type: string

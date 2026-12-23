@@ -3,44 +3,46 @@ title: "Authentication"
 description: "Learn how to authenticate your requests to the NeetoChat API using API keys."
 ---
 
-### Generating an API Key
+To use the NeetoChat APIs, you need an API key. NeetoChat API keys start with `NCHAT-`.
 
-To use the NeetoChat APIs, you must first generate an API key.
-[Learn how to generate your API key here.](https://help.neetochat.com/articles/api-keys)
+To learn more about API keys, see the help article [API keys](https://help.neetochat.com/articles/api-keys).
 
-### Making authenticated API requests
+## Generating an API key
 
-To authenticate your API requests, include a valid API key in the X-Api-Key header.
+An API key acts as you. Each request runs with your role, so a request your role does not allow gets a `403` error.
+
+1. Go to **My preferences** and click **API keys**.
+2. Click **Add API key**.
+3. Enter a **Name**. Optionally, add a **Description**.
+4. Under **Expires in**, choose **1 week**, **1 month**, **6 months**, or **Custom**. For **Custom**, pick a date.
+5. Click **Save changes**.
+6. Copy the key using the copy icon in the **API keys** list.
+
+The key stops working when it expires, when you regenerate or delete it, or when you are deactivated or removed from the workspace.
+
+## Making authenticated API requests
+
+Send your API key in the `X-Api-Key` header of every request.
 
 ```bash
-curl https://{your-subdomain}.neetochat.com/api/external/v2/example-endpoint \
+curl https://{your-subdomain}.neetochat.com/api/external/v2/visitors \
   --header 'X-Api-Key: your-api-key' \
   --header 'Content-Type: application/json'
 ```
 
-### Header Format
-
-Include your API key in the `X-Api-Key` header of every request:
-
-```http
-X-Api-Key: your_api_key_here
-```
-
 <Tip>
-  Generate separate API keys for different workspaces. An API key generated in
-  one workspace will not work in another.
+  An API key works only in the workspace it was created in.
 </Tip>
 
 <Warning>
-  API keys provide access to sensitive data. Treat them like passwords and
-  follow security best practices.
+  API keys give access to your data. Treat them like passwords.
 </Warning>
 
-## Error Responses
+## Error responses
 
 ### 401 Unauthorized
 
-If your API key is missing, invalid, or expired, you'll receive a 401 error:
+Your API key is missing, wrong, expired, regenerated or deleted:
 
 ```json
 {
@@ -48,17 +50,23 @@ If your API key is missing, invalid, or expired, you'll receive a 401 error:
 }
 ```
 
-### Common Authentication Issues
+### 403 Forbidden
+
+Your role does not allow this action.
+
+### Common authentication issues
 
 <AccordionGroup>
   <Accordion title='Invalid API key'>
-    **Problem**: API key is missing or invalid. <br />
-    **Solution**: Verify your API key is correct and hasn't been revoked/expired.
+    **Problem**: The key is wrong, expired, regenerated or deleted. <br />
+    **Solution**: Copy the key again from **API keys**. If it has expired, regenerate it or create a new one.
+  </Accordion>
+  <Accordion title='API key from another product'>
+    **Problem**: The key was created in another Neeto product. <br />
+    **Solution**: Create a key in NeetoChat. Its keys start with `NCHAT-`.
   </Accordion>
   <Accordion title='Incorrect workspace subdomain'>
-    **Problem**: Subdomain is left as the default value (**spinkart**) or
-    incorrect. <br />
-    **Solution**: Verify your subdomain name is properly added in the request
-    URL.
+    **Problem**: Subdomain is left as the default value (**spinkart**) or incorrect. <br />
+    **Solution**: Verify your subdomain name is properly added in the request URL.
   </Accordion>
 </AccordionGroup>
